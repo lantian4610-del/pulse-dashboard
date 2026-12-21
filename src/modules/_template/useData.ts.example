@@ -1,0 +1,38 @@
+// 数据层模板：把取数逻辑放这里，组件只管渲染。
+// 三选一（按你的数据来源）：
+
+// ── 方案 A：联网自动刷新（Open-Meteo / 一言 / 任何公开 API）──
+// import { useAutoFetch } from '../../hooks/useAutoFetch'
+// export function useData() {
+//   return useAutoFetch<MyType>(
+//     () => window.desktop?.fetch
+//       ? window.desktop.fetch({ url: 'https://api.example.com/x', cacheSeconds: 300 })
+//       : fetch('https://api.example.com/x').then(r => r.json()),
+//     [],                          // 依赖数组：url 里的参数变化时填这里
+//     { intervalMs: 10 * 60 * 1000 } // 自动刷新间隔
+//   ) // 返回 { data, loading, error, updatedAt, refresh }
+// }
+
+// ── 方案 B：读本地文件（外部 Agent 写入的 JSON/MD）──
+// import { useLocalFile } from '../../hooks/useLocalFile'
+// export function useData() {
+//   return useLocalFile(
+//     async () => {
+//       // 浏览器预览：Vite 提供项目根 data/ 目录
+//       const res = await fetch('/data/myfile.json')
+//       if (!res.ok) throw new Error('未找到文件')
+//       return await res.json()
+//       // ⚠️ 打包后要读 exe 同目录的文件，需要专门的 IPC（如 readNews）。
+//       // 新文件请让主 Agent 在 electron/main.cjs 加接口，见规格书第 4.2 / 5 节。
+//     },
+//     (d) => JSON.stringify(d),  // 签名：变了才触发刷新
+//     60_000                      // 检查间隔
+//   ) // 返回 { data, error, updatedAt }
+// }
+
+// ── 方案 C：纯本地计算（无需取数）──
+// export function useData(clock: Date) {
+//   return doSomethingWith(clock)
+// }
+
+export {}
