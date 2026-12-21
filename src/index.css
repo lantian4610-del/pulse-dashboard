@@ -1,0 +1,306 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --viz-bg: #060912;
+  --c-line: rgba(255, 255, 255, 0.085);
+  --c-line-strong: rgba(255, 255, 255, 0.15);
+  --c-text: #e9eff9;
+  --c-dim: rgba(233, 239, 249, 0.55);
+  --c-faint: rgba(233, 239, 249, 0.32);
+  --c-accent: #5eead4;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  background: var(--viz-bg);
+  color: var(--c-text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── 氛围背景：深空渐变 + 漂移光斑 + 噪点 + 暗角，拒绝纯色平铺 ── */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(1150px 720px at 10% 4%, rgba(45, 212, 191, 0.11), transparent 58%),
+    radial-gradient(1050px 820px at 90% 96%, rgba(99, 102, 241, 0.13), transparent 58%),
+    radial-gradient(760px 620px at 72% 6%, rgba(244, 114, 182, 0.055), transparent 52%),
+    linear-gradient(158deg, #0c1222 0%, #070b16 52%, #04060d 100%);
+}
+.ambient::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(145% 115% at 50% 38%, transparent 42%, rgba(0, 0, 0, 0.42) 100%);
+  pointer-events: none;
+}
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(96px);
+  opacity: 0.22;
+}
+
+/* ── 玻璃卡片：分层背景 + 顶边高光 + 深投影 ── */
+.glass {
+  position: relative;
+  background:
+    radial-gradient(130% 95% at 0% 0%, rgba(255, 255, 255, 0.052), transparent 48%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.048) 0%, rgba(255, 255, 255, 0.016) 48%, rgba(255, 255, 255, 0.008) 100%);
+  border: 1px solid var(--c-line);
+  border-radius: 22px;
+  backdrop-filter: blur(22px) saturate(125%);
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.055) inset,
+    0 -1px 0 0 rgba(0, 0, 0, 0.22) inset,
+    0 24px 60px -28px rgba(0, 0, 0, 0.75);
+}
+
+/* 主卡：更亮的玻璃、更强的纵深，顶部一道克制的青色高光 */
+.glass-hero {
+  background:
+    radial-gradient(75% 120% at 15% -5%, rgba(94, 234, 212, 0.085), transparent 55%),
+    radial-gradient(90% 120% at 100% 105%, rgba(99, 102, 241, 0.075), transparent 60%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.072) 0%, rgba(255, 255, 255, 0.02) 52%, rgba(255, 255, 255, 0.01) 100%);
+  border-color: rgba(255, 255, 255, 0.115);
+  border-radius: 24px;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.085) inset,
+    0 30px 70px -30px rgba(0, 0, 0, 0.82),
+    0 0 70px -46px rgba(94, 234, 212, 0.6);
+}
+.glass-hero::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(94, 234, 212, 0.6), transparent);
+  pointer-events: none;
+}
+
+/* 小胶囊组件 */
+.glass-chip {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.045) inset;
+}
+
+/* 卡片小标题：宽字距、弱对比、等宽的英文标记 */
+.card-label {
+  font-family: 'Bahnschrift', 'DIN Alternate', 'Segoe UI', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  color: rgba(233, 239, 249, 0.46);
+  line-height: 1.2;
+}
+
+/* 分割线：中间亮、两端隐 */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.13) 12%, rgba(255, 255, 255, 0.13) 88%, transparent);
+  border: 0;
+}
+
+/* 滚动区底部柔化，避免硬切边 */
+.mask-fade-b {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
+}
+
+/* 横向溢出两端柔化 */
+.mask-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+}
+
+/* ── 尺寸自适应字号 / 内边距 ─────────────────────────────────────
+   卡片自身（.module-slot）是尺寸查询容器，所以这里的 cqw / cqh
+   指的是「这张卡片」的宽 / 高，不是视口。
+   模块被拖大拖小时，字号跟着走，不需要 JS 逐档判断，也不会溢出。
+   见 模块开发规格书.md 第 4 节。 */
+.fs-hero {
+  font-size: clamp(1.35rem, min(13cqw, 30cqh), 5rem);
+  line-height: 1;
+}
+/* 时钟数字：卡片宽扁，数字可以更充分地吃满宽度 */
+.fs-clock {
+  font-size: clamp(1.8rem, min(19cqw, 32cqh), 8rem);
+  line-height: 1;
+}
+.fs-num {
+  font-size: clamp(1.05rem, min(9cqw, 18cqh), 3rem);
+  line-height: 1;
+}
+.fs-body {
+  font-size: clamp(0.66rem, min(2.4cqw, 6.4cqh), 0.95rem);
+  line-height: 1.55;
+}
+/* 引导级正文：一句话/一句诗这类"卡片主体文字"，比正文大、比数字小 */
+.fs-lead {
+  font-size: clamp(1rem, min(5.2cqw, 9.5cqh), 1.7rem);
+  line-height: 1.7;
+}
+
+/* 内容少于容器时垂直居中，溢出时自动退化为正常滚动（auto margin 归零） */
+.list-center { display: flex; flex-direction: column; }
+.list-center > :first-child { margin-top: auto; }
+.list-center > :last-child { margin-bottom: auto; }
+.fs-meta {
+  font-size: clamp(0.55rem, min(1.9cqw, 5cqh), 0.76rem);
+  line-height: 1.3;
+}
+
+/* 内边距随尺寸走：小卡不浪费空间，大卡不显局促 */
+.pad-mod       { padding: clamp(10px, min(3cqw, 4cqh), 26px); }
+.pad-mod-tight { padding: clamp(8px, min(2.4cqw, 3.2cqh), 18px); }
+
+/* 模块槽位：窄屏塌缩为单列时给最小高度，宽屏交给 grid 分配。
+   同时声明为尺寸查询容器，供上面的 cqw / cqh 使用。 */
+.module-slot {
+  min-height: 320px;
+  container-type: size;
+  container-name: mod;
+}
+@media (min-width: 1024px) { .module-slot { min-height: 0; } }
+
+/* ── 可拖拽栅格（react-grid-layout）：12 列 × 8 行，尺寸以「格」为单位 ── */
+.dashboard-grid-rgl {
+  width: 100%;
+  min-height: 100%;
+}
+.rgl-item { min-width: 0; min-height: 0; }
+.rgl-item > .module-slot { height: 100%; }
+
+/* react-grid-layout 默认占位块：用主题色虚框，编辑时更明显 */
+.react-grid-placeholder {
+  background: rgba(94, 234, 212, 0.10) !important;
+  border: 1px dashed rgba(94, 234, 212, 0.55);
+  border-radius: 22px !important;
+  opacity: 1 !important;
+  transition-duration: 120ms !important;
+}
+
+/* 拖拽中的卡片 */
+.react-grid-item.react-draggable-dragging {
+  z-index: 30;
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.6));
+}
+.react-grid-item.react-draggable-dragging > .module-slot .glass,
+.react-grid-item.resizing > .module-slot .glass {
+  border-color: rgba(94, 234, 212, 0.4);
+}
+
+/* 右下角缩放手柄：默认黑色三角 → 主题青色圆点簇，编辑模式才显形 */
+.react-grid-item > .react-resizable-handle {
+  width: 22px;
+  height: 22px;
+  bottom: 3px;
+  right: 3px;
+  opacity: 0;
+  transition: opacity 160ms;
+  background: none;
+}
+.rgl-editing .react-grid-item > .react-resizable-handle {
+  opacity: 1;
+}
+.react-grid-item > .react-resizable-handle::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid rgba(94, 234, 212, 0.75);
+  border-bottom: 2px solid rgba(94, 234, 212, 0.75);
+  border-radius: 0 0 2px 0;
+}
+
+/* 编辑模式：卡片轻抬 + 可拖拽光标 + 顶部角标 */
+.rgl-editing .react-grid-item { cursor: grab; }
+.rgl-editing .react-grid-item:active { cursor: grabbing; }
+.rgl-editing .react-grid-item > .module-slot .glass {
+  border-color: rgba(94, 234, 212, 0.22);
+}
+.slot-editing { position: relative; }
+.slot-drag-badge {
+  position: absolute;
+  z-index: 20;
+  top: 8px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(94, 234, 212, 0.14);
+  border: 1px solid rgba(94, 234, 212, 0.3);
+  color: rgba(94, 234, 212, 0.9);
+}
+.edit-hint { animation: fade-up 260ms ease-out; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* 窄屏降级：毁掉拖拽定位，单列纵向滚动 */
+@media (max-width: 1023px) {
+  .dashboard-grid-rgl { min-height: 0; }
+}
+
+/* 数字用等宽表格数字，跳动时不抖 */
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+
+/* 时钟主数字：渐变字 + 紧凑字距 */
+.clock-digits {
+  background-image: linear-gradient(180deg, #ffffff 12%, rgba(255, 255, 255, 0.72) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* 统一焦点态：键盘可见，鼠标不打扰 */
+:where(button, a, input, select, [role='switch']):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--viz-bg), 0 0 0 4px rgba(94, 234, 212, 0.75);
+}
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(94, 234, 212, 0.4); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 隐藏滚动条但保留滚动能力（常开屏不需要看到滚动条） */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
