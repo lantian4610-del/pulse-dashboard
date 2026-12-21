@@ -1,0 +1,30 @@
+# 依赖与构建产物（体积大，由 npm install / npm run dist 再生）
+node_modules/
+dist/
+dist-electron/
+dist-final/
+dist-v*/
+
+# 本地运行时数据（news.md / 新闻格式说明.md 是模板，保留）
+data/todos.json
+data/settings.json
+data/*.log
+
+# 历史验证截图（只保留 v1.6 的三张效果预览）
+preview-*.png
+preview.png
+!preview-v16-*.png
+
+# WorkBuddy 内部笔记
+.workbuddy/
+
+# 系统 / 编辑器 / 日志
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.env
+.env.*
+
+# 打包中间缓存
+*.blockmap
